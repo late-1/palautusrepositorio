@@ -13,8 +13,10 @@ class Summa:
     def __init__(self, sovelluslogiikka, lue_syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._edellinen_arvo = 0
 
     def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
         arvo = 0
         try:
             arvo = int(self._lue_syote())
@@ -23,13 +25,18 @@ class Summa:
 
         self._sovelluslogiikka.plus(arvo)
 
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
+
 
 class Erotus:
     def __init__(self, sovelluslogiikka, lue_syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._edellinen_arvo = 0
 
     def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
         arvo = 0
         try:
             arvo = int(self._lue_syote())
@@ -38,20 +45,29 @@ class Erotus:
 
         self._sovelluslogiikka.miinus(arvo)
 
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
+
 
 class Nollaus:
     def __init__(self, sovelluslogiikka, lue_syote):
         self._sovelluslogiikka = sovelluslogiikka
         self._lue_syote = lue_syote
+        self._edellinen_arvo = 0
 
     def suorita(self):
+        self._edellinen_arvo = self._sovelluslogiikka.arvo()
         self._sovelluslogiikka.nollaa()
+
+    def kumoa(self):
+        self._sovelluslogiikka.aseta_arvo(self._edellinen_arvo)
 
 
 class Kayttoliittyma:
     def __init__(self, sovelluslogiikka, root):
         self._sovelluslogiikka = sovelluslogiikka
         self._root = root
+        self._edellinen_komento = None
 
         self._komennot = {
             Komento.SUMMA: Summa(sovelluslogiikka, self._lue_syote),
@@ -103,12 +119,16 @@ class Kayttoliittyma:
         return self._syote_kentta.get()
 
     def _suorita_komento(self, komento):
-        # haetaan dict:istä oikea komento
-        if komento in self._komennot:
+        if komento == Komento.KUMOA:
+            if self._edellinen_komento:
+                self._edellinen_komento.kumoa()
+                self._edellinen_komento = None
+            self._kumoa_painike["state"] = constants.DISABLED
+        else:
             komento_olio = self._komennot[komento]
             komento_olio.suorita()
-
-        self._kumoa_painike["state"] = constants.NORMAL
+            self._edellinen_komento = komento_olio
+            self._kumoa_painike["state"] = constants.NORMAL
 
         if self._sovelluslogiikka.arvo() == 0:
             self._nollaus_painike["state"] = constants.DISABLED
