@@ -11,7 +11,7 @@
 - Run the Robot Framework acceptance suite with `uv run robot tests`.
 - Run one Robot test with `uv run robot --test "Player Moves Update Current Score" tests`.
 - Robot tests start the Flask app with `FLASK_DEBUG=0` and send HTTP requests to port `5001`.
-- A match ends in the shared `Tuomari` logic after either player reaches 5 wins. Web play is blocked after the match ends; use “Aloita uusi peli” to reset it.
+- A match ends in the shared `Tuomari` logic only after a player reaches at least 3 wins with at least a 2-win lead (for example 3–1 or 4–2). Web play is blocked after the match ends; use “Aloita uusi peli” to reset it.
 - There are no configured lint or formatting commands.
 
 ## Architecture

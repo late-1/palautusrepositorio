@@ -47,9 +47,11 @@ class WebPeli:
             if tokan_siirto not in VALID_MOVES:
                 return False
         else:
+            if self.tekoaly is None:
+                return False
+
             tokan_siirto = self.tekoaly.anna_siirto()
-            if hasattr(self.tekoaly, "aseta_siirto"):
-                self.tekoaly.aseta_siirto(ensimmaisen_siirto)
+            self.tekoaly.aseta_siirto(ensimmaisen_siirto)
 
         self.tuomari.kirjaa_siirto(ensimmaisen_siirto, tokan_siirto)
         self.edellinen_kierros = {
