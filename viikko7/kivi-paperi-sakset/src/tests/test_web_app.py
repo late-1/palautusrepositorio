@@ -1,0 +1,45 @@
+import sys
+from pathlib import Path
+
+
+SRC_DIR = Path(__file__).resolve().parents[1]
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from web_app import pelit, create_app
+
+
+def setup_function():
+    pelit.clear()
+
+
+def test_player_vs_player_tie_updates_score():
+    app = create_app({"TESTING": True})
+
+    with app.test_client() as client:
+        client.post("/new", data={"mode": "pvp"})
+        response = client.post(
+            "/round",
+            data={"ensimmaisen_siirto": "k", "tokan_siirto": "k"},
+        )
+
+        assert response.status_code == 302
+        page = client.get("/")
+        assert b"Tasapelit: 1" in page.data
+        assert b"Edellinen kierros" in page.data
+
+
+def test_easy_ai_plays_a_round():
+    app = create_app({"TESTING": True})
+
+    with app.test_client() as client:
+        client.post("/new", data={"mode": "easy"})
+        response = client.post(
+            "/round",
+            data={"ensimmaisen_siirto": "k"},
+        )
+
+        assert response.status_code == 302
+        page = client.get("/")
+        assert b"Toinen pelaaja: p" in page.data
+        assert b"Tasapelit:" in page.data

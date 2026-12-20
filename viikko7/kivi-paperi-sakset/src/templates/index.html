@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kivi-paperi-sakset</title>
+    <style>
+      body { max-width: 720px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; }
+      fieldset { margin: 1.25rem 0; }
+      label { display: inline-block; margin-right: 1rem; }
+      button, select { font-size: 1rem; padding: 0.35rem 0.55rem; }
+      .pisteet { padding: 1rem; background: #f3f3f3; }
+    </style>
+  </head>
+  <body>
+    <h1>Kivi-paperi-sakset</h1>
+
+    <form action="/new" method="post">
+      <label for="mode">Pelimuoto</label>
+      <select id="mode" name="mode">
+        {% for key, name in modes.items() %}
+          <option value="{{ key }}" {% if key == mode %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Aloita uusi peli</button>
+    </form>
+
+    <form action="/round" method="post">
+      {% if mode == "pvp" %}
+        <fieldset>
+          <legend>Ensimmainen pelaaja</legend>
+          <label><input type="radio" name="ensimmaisen_siirto" value="k" required> Kivi</label>
+          <label><input type="radio" name="ensimmaisen_siirto" value="p"> Paperi</label>
+          <label><input type="radio" name="ensimmaisen_siirto" value="s"> Sakset</label>
+        </fieldset>
+        <fieldset>
+          <legend>Toinen pelaaja</legend>
+          <label><input type="radio" name="tokan_siirto" value="k" required> Kivi</label>
+          <label><input type="radio" name="tokan_siirto" value="p"> Paperi</label>
+          <label><input type="radio" name="tokan_siirto" value="s"> Sakset</label>
+        </fieldset>
+      {% else %}
+        <fieldset>
+          <legend>Valitse siirtosi</legend>
+          <label><input type="radio" name="ensimmaisen_siirto" value="k" required> Kivi</label>
+          <label><input type="radio" name="ensimmaisen_siirto" value="p"> Paperi</label>
+          <label><input type="radio" name="ensimmaisen_siirto" value="s"> Sakset</label>
+        </fieldset>
+      {% endif %}
+      <button type="submit">Pelaa kierros</button>
+    </form>
+
+    {% if edellinen_kierros %}
+      <h2>Edellinen kierros</h2>
+      <p>Ensimmainen pelaaja: {{ edellinen_kierros.ensimmainen }}</p>
+      <p>Toinen pelaaja: {{ edellinen_kierros.toinen }}</p>
+    {% endif %}
+
+    <div class="pisteet">
+      <h2>Pelitilanne</h2>
+      <p>Ensimmainen pelaaja: {{ tilanne.ekan_pisteet }}</p>
+      <p>Toinen pelaaja / tekoaly: {{ tilanne.tokan_pisteet }}</p>
+      <p>Tasapelit: {{ tilanne.tasapelit }}</p>
+    </div>
+  </body>
+</html>
