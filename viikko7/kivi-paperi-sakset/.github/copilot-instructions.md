@@ -8,6 +8,9 @@
 - Install dependencies with `uv sync`; use `uv add <package>` for new runtime dependencies and `uv add --dev <package>` for development dependencies.
 - Run the full test suite with `uv run pytest`.
 - Run one test with `uv run pytest src/tests/test_web_app.py::test_player_vs_player_tie_updates_score`.
+- Run the Robot Framework acceptance suite with `uv run robot tests`.
+- Run one Robot test with `uv run robot --test "Player Moves Update Current Score" tests`.
+- Robot tests start the Flask app with `FLASK_DEBUG=0` and send HTTP requests to port `5001`.
 - There are no configured lint or formatting commands.
 
 ## Architecture

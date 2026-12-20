@@ -1,0 +1,85 @@
+*** Settings ***
+Library         Process
+Library         RequestsLibrary
+Suite Setup     Start Web Server
+Suite Teardown  Stop Web Server
+
+
+*** Variables ***
+${BASE_URL}     http://127.0.0.1:5001
+
+
+*** Keywords ***
+Start Web Server
+    Start Process    uv    run    python    src/web_app.py
+    ...    env:FLASK_DEBUG=0
+    Create Session    web_app    ${BASE_URL}
+    Wait Until Keyword Succeeds    20x    250ms    Server Is Ready
+
+Stop Web Server
+    Terminate All Processes
+    Delete All Sessions
+
+Server Is Ready
+    ${response}=    GET On Session    web_app    /
+    Status Should Be    200
+
+Select Game Mode
+    [Arguments]    ${mode}
+    ${data}=    Create Dictionary    mode=${mode}
+    ${response}=    POST On Session    web_app    /new    data=${data}
+    Status Should Be    200
+    RETURN    ${response}
+
+
+*** Test Cases ***
+Game Starts With Initial Score And Move Selection
+    ${response}=    GET On Session    web_app    /
+    Status Should Be    200
+    Should Contain    ${response.text}    <h1>Kivi-paperi-sakset</h1>
+    Should Contain    ${response.text}    <option value="pvp"
+    Should Contain    ${response.text}    Ensimmainen pelaaja: 0
+    Should Contain    ${response.text}    Toinen pelaaja / tekoaly: 0
+    Should Contain    ${response.text}    Tasapelit: 0
+
+Player Versus Player Mode Can Be Selected
+    Select Game Mode    pvp
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    <legend>Ensimmainen pelaaja</legend>
+    Should Contain    ${response.text}    <legend>Toinen pelaaja</legend>
+    Should Contain    ${response.text}    <option value="pvp" selected
+
+Easy AI Mode Can Be Selected And Plays A Move
+    Select Game Mode    easy
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    <option value="easy" selected
+    Should Contain    ${response.text}    Valitse siirtosi
+
+    ${move}=    Create Dictionary    ensimmaisen_siirto=k
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    Should Contain    ${response.text}    <h2>Edellinen kierros</h2>
+    Should Contain    ${response.text}    Ensimmainen pelaaja: k
+    Should Contain    ${response.text}    Toinen pelaaja: p
+
+Improved AI Mode Can Be Selected
+    Select Game Mode    improved
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    <option value="improved" selected
+    Should Contain    ${response.text}    Valitse siirtosi
+
+    ${move}=    Create Dictionary    ensimmaisen_siirto=k
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    Should Contain    ${response.text}    Toinen pelaaja: k
+
+Player Moves Update Current Score
+    Select Game Mode    pvp
+    ${move}=    Create Dictionary
+    ...    ensimmaisen_siirto=k
+    ...    tokan_siirto=k
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    Should Contain    ${response.text}    Tasapelit: 1
+    Should Contain    ${response.text}    Ensimmainen pelaaja: k
+    Should Contain    ${response.text}    Toinen pelaaja: k
