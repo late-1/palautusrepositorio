@@ -37,6 +37,9 @@ class WebPeli:
             self.tekoaly = None
 
     def pelaa_kierros(self, ensimmaisen_siirto, tokan_siirto=None):
+        if self.tuomari.peli_paattynyt():
+            return False
+
         if ensimmaisen_siirto not in VALID_MOVES:
             return False
 
@@ -60,6 +63,8 @@ class WebPeli:
             "ekan_pisteet": self.tuomari.ekan_pisteet,
             "tokan_pisteet": self.tuomari.tokan_pisteet,
             "tasapelit": self.tuomari.tasapelit,
+            "paattynyt": self.tuomari.peli_paattynyt(),
+            "voittaja": self.tuomari.voittaja(),
         }
 
 
@@ -96,6 +101,8 @@ def create_app(test_config=None):
             modes=MODES,
             tilanne=peli.tilanne(),
             edellinen_kierros=peli.edellinen_kierros,
+            peli_paattynyt=peli.tuomari.peli_paattynyt(),
+            voittaja=peli.tuomari.voittaja(),
         )
 
     @app.route("/new", methods=["POST"])

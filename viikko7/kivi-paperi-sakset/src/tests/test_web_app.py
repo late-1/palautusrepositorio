@@ -43,3 +43,33 @@ def test_easy_ai_plays_a_round():
         page = client.get("/")
         assert b"Toinen pelaaja: p" in page.data
         assert b"Tasapelit:" in page.data
+
+
+def test_game_ends_at_five_wins_and_rejects_more_moves():
+    app = create_app({"TESTING": True})
+
+    with app.test_client() as client:
+        client.post("/new", data={"mode": "pvp"})
+
+        for _ in range(5):
+            client.post(
+                "/round",
+                data={"ensimmaisen_siirto": "k", "tokan_siirto": "s"},
+            )
+
+        page = client.get("/")
+        html = page.get_data(as_text=True)
+        assert "Peli päättyi" in html
+        assert "Voittaja: Ensimmäinen pelaaja" in html
+        assert "Ensimmäinen pelaaja: 5" in html
+        assert "Pelaa kierros" not in html
+
+        client.post(
+            "/round",
+            data={"ensimmaisen_siirto": "k", "tokan_siirto": "k"},
+        )
+
+        page = client.get("/")
+        html = page.get_data(as_text=True)
+        assert "Ensimmäinen pelaaja: 5" in html
+        assert "Tasapelit: 0" in html

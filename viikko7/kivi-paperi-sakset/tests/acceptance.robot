@@ -31,6 +31,14 @@ Select Game Mode
     Status Should Be    200
     RETURN    ${response}
 
+Play First Player Win
+    ${move}=    Create Dictionary
+    ...    ensimmaisen_siirto=k
+    ...    tokan_siirto=s
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    RETURN    ${response}
+
 
 *** Test Cases ***
 Game Starts With Initial Score And Move Selection
@@ -38,14 +46,14 @@ Game Starts With Initial Score And Move Selection
     Status Should Be    200
     Should Contain    ${response.text}    <h1>Kivi-paperi-sakset</h1>
     Should Contain    ${response.text}    <option value="pvp"
-    Should Contain    ${response.text}    Ensimmainen pelaaja: 0
+    Should Contain    ${response.text}    Ensimmäinen pelaaja: 0
     Should Contain    ${response.text}    Toinen pelaaja / tekoaly: 0
     Should Contain    ${response.text}    Tasapelit: 0
 
 Player Versus Player Mode Can Be Selected
     Select Game Mode    pvp
     ${response}=    GET On Session    web_app    /
-    Should Contain    ${response.text}    <legend>Ensimmainen pelaaja</legend>
+    Should Contain    ${response.text}    <legend>Ensimmäinen pelaaja</legend>
     Should Contain    ${response.text}    <legend>Toinen pelaaja</legend>
     Should Contain    ${response.text}    <option value="pvp" selected
 
@@ -59,7 +67,7 @@ Easy AI Mode Can Be Selected And Plays A Move
     ${response}=    POST On Session    web_app    /round    data=${move}
     Status Should Be    200
     Should Contain    ${response.text}    <h2>Edellinen kierros</h2>
-    Should Contain    ${response.text}    Ensimmainen pelaaja: k
+    Should Contain    ${response.text}    Ensimmäinen pelaaja: k
     Should Contain    ${response.text}    Toinen pelaaja: p
 
 Improved AI Mode Can Be Selected
@@ -81,5 +89,23 @@ Player Moves Update Current Score
     ${response}=    POST On Session    web_app    /round    data=${move}
     Status Should Be    200
     Should Contain    ${response.text}    Tasapelit: 1
-    Should Contain    ${response.text}    Ensimmainen pelaaja: k
+    Should Contain    ${response.text}    Ensimmäinen pelaaja: k
     Should Contain    ${response.text}    Toinen pelaaja: k
+
+Game Ends At Five Wins And Blocks More Moves
+    Select Game Mode    pvp
+    Repeat Keyword    5 times    Play First Player Win
+
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    <h2>Peli päättyi</h2>
+    Should Contain    ${response.text}    Voittaja: Ensimmäinen pelaaja
+    Should Contain    ${response.text}    Ensimmäinen pelaaja: 5
+    Should Not Contain    ${response.text}    <button type="submit">Pelaa kierros</button>
+
+    ${move}=    Create Dictionary
+    ...    ensimmaisen_siirto=k
+    ...    tokan_siirto=k
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    Should Contain    ${response.text}    Ensimmäinen pelaaja: 5
+    Should Contain    ${response.text}    Toinen pelaaja / tekoaly: 0

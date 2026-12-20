@@ -25,10 +25,16 @@
       <button type="submit">Aloita uusi peli</button>
     </form>
 
+    {% if peli_paattynyt %}
+      <div class="pisteet">
+        <h2>Peli päättyi</h2>
+        <p>Voittaja: {{ voittaja }}</p>
+      </div>
+    {% else %}
     <form action="/round" method="post">
       {% if mode == "pvp" %}
         <fieldset>
-          <legend>Ensimmainen pelaaja</legend>
+          <legend>Ensimmäinen pelaaja</legend>
           <label><input type="radio" name="ensimmaisen_siirto" value="k" required> Kivi</label>
           <label><input type="radio" name="ensimmaisen_siirto" value="p"> Paperi</label>
           <label><input type="radio" name="ensimmaisen_siirto" value="s"> Sakset</label>
@@ -49,16 +55,17 @@
       {% endif %}
       <button type="submit">Pelaa kierros</button>
     </form>
+    {% endif %}
 
     {% if edellinen_kierros %}
       <h2>Edellinen kierros</h2>
-      <p>Ensimmainen pelaaja: {{ edellinen_kierros.ensimmainen }}</p>
+      <p>Ensimmäinen pelaaja: {{ edellinen_kierros.ensimmainen }}</p>
       <p>Toinen pelaaja: {{ edellinen_kierros.toinen }}</p>
     {% endif %}
 
     <div class="pisteet">
       <h2>Pelitilanne</h2>
-      <p>Ensimmainen pelaaja: {{ tilanne.ekan_pisteet }}</p>
+      <p>Ensimmäinen pelaaja: {{ tilanne.ekan_pisteet }}</p>
       <p>Toinen pelaaja / tekoaly: {{ tilanne.tokan_pisteet }}</p>
       <p>Tasapelit: {{ tilanne.tasapelit }}</p>
     </div>
