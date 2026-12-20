@@ -26,6 +26,7 @@ This is a small console implementation of rock-paper-scissors:
 - `src/kps_pelaaja_vs_pelaaja.py`, `src/kps_tekoaly.py`, and `src/kps_parempi_tekoaly.py` are subclasses that implement the second-player behavior and, where needed, AI setup.
 - `src/tekoaly.py` cycles between basic moves. `src/tekoaly_parannettu.py` maintains a bounded move history and predicts the opponent's next move from repeated preceding moves.
 - `src/tuomari.py` is stateful scorekeeping: it counts player wins and ties and formats the `Pelitilanne` output.
+- `Tuomari.kirjaa_siirto` also appends each round to `kierroshistoria` with round number, both moves, and the round result. The web UI reverses this list for newest-first display and creates a fresh `Tuomari` for a new game.
 
 ## Repository-specific conventions
 

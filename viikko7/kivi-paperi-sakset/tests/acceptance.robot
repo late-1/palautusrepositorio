@@ -39,6 +39,14 @@ Play First Player Win
     Status Should Be    200
     RETURN    ${response}
 
+Play Tie
+    ${move}=    Create Dictionary
+    ...    ensimmaisen_siirto=k
+    ...    tokan_siirto=k
+    ${response}=    POST On Session    web_app    /round    data=${move}
+    Status Should Be    200
+    RETURN    ${response}
+
 
 *** Test Cases ***
 Game Starts With Initial Score And Move Selection
@@ -109,3 +117,19 @@ Game Ends At Five Wins And Blocks More Moves
     Status Should Be    200
     Should Contain    ${response.text}    Ensimmäinen pelaaja: 5
     Should Contain    ${response.text}    Toinen pelaaja / tekoaly: 0
+
+Round History Updates And Resets For A New Game
+    Select Game Mode    pvp
+    Play Tie
+    Play First Player Win
+
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    <h2>Kierroshistoria</h2>
+    Should Contain    ${response.text}    <td>2</td>
+    Should Contain    ${response.text}    <td>1</td>
+    Should Contain    ${response.text}    <td>Ensimmäinen pelaaja</td>
+    Should Contain    ${response.text}    <td>Tasapeli</td>
+
+    Select Game Mode    pvp
+    ${response}=    GET On Session    web_app    /
+    Should Contain    ${response.text}    Ei pelattuja kierroksia.

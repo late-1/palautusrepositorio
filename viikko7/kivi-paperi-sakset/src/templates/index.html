@@ -10,6 +10,8 @@
       label { display: inline-block; margin-right: 1rem; }
       button, select { font-size: 1rem; padding: 0.35rem 0.55rem; }
       .pisteet { padding: 1rem; background: #f3f3f3; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
     </style>
   </head>
   <body>
@@ -69,5 +71,31 @@
       <p>Toinen pelaaja / tekoaly: {{ tilanne.tokan_pisteet }}</p>
       <p>Tasapelit: {{ tilanne.tasapelit }}</p>
     </div>
+
+    <h2>Kierroshistoria</h2>
+    {% if kierroshistoria %}
+      <table>
+        <thead>
+          <tr>
+            <th>Kierros</th>
+            <th>Ensimmäinen pelaaja</th>
+            <th>Toinen pelaaja / tekoäly</th>
+            <th>Tulos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for kierros in kierroshistoria %}
+            <tr>
+              <td>{{ kierros.numero }}</td>
+              <td>{{ kierros.ensimmainen }}</td>
+              <td>{{ kierros.toinen }}</td>
+              <td>{{ kierros.tulos }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Ei pelattuja kierroksia.</p>
+    {% endif %}
   </body>
 </html>

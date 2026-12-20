@@ -103,6 +103,7 @@ def create_app(test_config=None):
             edellinen_kierros=peli.edellinen_kierros,
             peli_paattynyt=peli.tuomari.peli_paattynyt(),
             voittaja=peli.tuomari.voittaja(),
+            kierroshistoria=list(reversed(peli.tuomari.kierroshistoria)),
         )
 
     @app.route("/new", methods=["POST"])

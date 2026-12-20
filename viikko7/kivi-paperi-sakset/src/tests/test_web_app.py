@@ -73,3 +73,29 @@ def test_game_ends_at_five_wins_and_rejects_more_moves():
         html = page.get_data(as_text=True)
         assert "Ensimmäinen pelaaja: 5" in html
         assert "Tasapelit: 0" in html
+
+
+def test_round_history_is_newest_first_and_resets_for_new_game():
+    app = create_app({"TESTING": True})
+
+    with app.test_client() as client:
+        client.post("/new", data={"mode": "pvp"})
+
+        client.post(
+            "/round",
+            data={"ensimmaisen_siirto": "k", "tokan_siirto": "k"},
+        )
+        client.post(
+            "/round",
+            data={"ensimmaisen_siirto": "k", "tokan_siirto": "s"},
+        )
+
+        html = client.get("/").get_data(as_text=True)
+        assert "Tasapeli" in html
+        assert "Ensimmäinen pelaaja" in html
+        assert html.index("<td>2</td>") < html.index("<td>1</td>")
+
+        client.post("/new", data={"mode": "pvp"})
+
+        html = client.get("/").get_data(as_text=True)
+        assert "Ei pelattuja kierroksia." in html

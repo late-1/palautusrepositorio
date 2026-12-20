@@ -7,14 +7,25 @@ class Tuomari:
         self.ekan_pisteet = 0
         self.tokan_pisteet = 0
         self.tasapelit = 0
+        self.kierroshistoria = []
 
     def kirjaa_siirto(self, ekan_siirto, tokan_siirto):
         if self._tasapeli(ekan_siirto, tokan_siirto):
             self.tasapelit = self.tasapelit + 1
+            tulos = "Tasapeli"
         elif self._eka_voittaa(ekan_siirto, tokan_siirto):
             self.ekan_pisteet = self.ekan_pisteet + 1
+            tulos = "Ensimmäinen pelaaja"
         else:
             self.tokan_pisteet = self.tokan_pisteet + 1
+            tulos = "Toinen pelaaja"
+
+        self.kierroshistoria.append({
+            "numero": len(self.kierroshistoria) + 1,
+            "ensimmainen": ekan_siirto,
+            "toinen": tokan_siirto,
+            "tulos": tulos,
+        })
 
     def peli_paattynyt(self):
         return (
